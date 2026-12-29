@@ -5,6 +5,7 @@ REST API for a personal media list (books, movies, series, games). Express 5, Pr
 ## Docs
 
 - `PRD.md`: product scope and business rules. Read it before you change behavior of `/media` or `/auth`, add a validation rule, or decide whether a behavior is a bug or intended.
+- `ROADMAP.md`: planned tasks in priority order. Read it when you choose the next task or plan a new feature.
 
 ## Checks
 
