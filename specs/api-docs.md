@@ -40,10 +40,12 @@ Every endpoint of `/auth` and `/media` is described. `/docs` and `/docs/openapi.
 | `PATCH /media/{id}`   | 200     | 400, 401, 404 |
 | `DELETE /media/{id}`  | 204     | 400, 401, 404 |
 
-Every endpoint also has the two shared responses below. The table is the expected result; the real behavior of the code wins if they differ. Each endpoint lists every error status it can actually return.
+Every endpoint also has the four shared responses below. The table is the expected result; the real behavior of the code wins if they differ. Each endpoint lists every error status it can actually return.
 
 - Shared responses, each described once and applied to all endpoints:
   - 400 for malformed JSON, with the sentence: "Malformed JSON is rejected before the session is checked, so it gives 400 even without a session."
+  - 413 "request entity too large" for a JSON body over 100 kB. Like malformed JSON, it comes before the session check.
+  - 415 for an unsupported charset or `Content-Encoding` of a JSON body. Like malformed JSON, it comes before the session check.
   - 500 "Internal server error".
 - Each own error status has its body shape and one example:
   - 400: `{ message, errors: { field: [messages] } }`. The text covers unknown fields, field limits, a rating with a status other than `completed`, and an update with no fields.
@@ -85,7 +87,7 @@ Every endpoint also has the two shared responses below. The table is the expecte
 - The 404 "Route not found" for an unknown path belongs to no endpoint and is not described.
 - `POST /auth/logout` answers 204 with or without a session, including an expired or unknown one.
 - Known deviation: `POST /auth/logout` with malformed JSON answers 400, while `PRD.md` says "Logout always answers 204". The description shows the 400 as it is; this task does not fix it.
-- In `production`, over plain HTTP, login from the page answers 200, but the browser drops the `secure` cookie, so the next requests answer 401.
+- In `production`, over plain HTTP on a host other than `localhost`, login from the page answers 200, but the browser drops the `secure` cookie, so the next requests answer 401. Browsers treat `http://localhost` as secure, so there the session works over HTTP too.
 - The demo user exists only after `npm run db:reset`. On a database without the seed, logging in as the demo user from the page gives 401 "Invalid email or password".
 - Another user's media item and a missing item give the same 404 from the page as from any other client.
 

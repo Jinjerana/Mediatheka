@@ -12,6 +12,7 @@ Audience: individuals who track their own media. This is a learning project, and
 - Sessions: an httpOnly cookie `session` that lasts 7 days.
 - Media items: create, read one, update, delete.
 - Media list: newest first, filter by status, paginated.
+- API documentation at `/docs`.
 
 ## Business rules
 

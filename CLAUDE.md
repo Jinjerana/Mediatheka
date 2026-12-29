@@ -43,6 +43,7 @@ Schemas:
 - Scope every media query by `userId` in `where`. Another user's item answers 404 "Media item not found", the same as a missing item.
 - Import local files with the `.ts` extension and use `import type` for types (`verbatimModuleSyntax`). Write only erasable TypeScript (`erasableSyntaxOnly`): use union types or the Prisma enums instead of TS `enum`, `namespace` or constructor parameter properties.
 - API messages are in English.
+- When you change an endpoint, update `docs/openapi.yaml` in the same change.
 
 ## Pitfalls
 
