@@ -57,7 +57,7 @@ A user can get their media list with the best-rated items first, so they see wha
 
 ## Open questions
 
-- A repeated parameter, such as `sort=rating&sort=createdAt`: should it give 400, or should one of the values win?
+- A repeated parameter, such as `sort=rating&sort=createdAt`: should it give 400, or should one of the values win? Current behavior: 400, as for `status`.
 - The text of the 400 message for an unknown `sort` value: is the standard validation text enough, or should it list the allowed values?
 - Should the response tell the client which sort order it used?
 - When items are added, changed or deleted between two page requests, items can move between pages. Is that acceptable, as it is today for the default order?

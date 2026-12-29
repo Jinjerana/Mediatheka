@@ -161,6 +161,106 @@ describe("GET /media", () => {
   });
 });
 
+describe("GET /media?sort", () => {
+  async function addItems(
+    items: { title: string; status?: string; rating?: number }[],
+  ): Promise<void> {
+    for (const item of items) {
+      await agent.post("/media").send({ type: "book", ...item });
+    }
+  }
+
+  function titles(res: { body: { items: { title: string }[] } }): string[] {
+    return res.body.items.map((item) => item.title);
+  }
+
+  it("lists rated items from 5 to 1, then unrated items, newest first", async () => {
+    await addItems([
+      { title: "Three", status: "completed", rating: 3 },
+      { title: "Planned" },
+      { title: "Five old", status: "completed", rating: 5 },
+      { title: "Completed unrated", status: "completed" },
+      { title: "One", status: "completed", rating: 1 },
+      { title: "Five new", status: "completed", rating: 5 },
+      { title: "In progress", status: "in_progress" },
+    ]);
+
+    const res = await agent.get("/media?sort=rating");
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual([
+      "Five new",
+      "Five old",
+      "Three",
+      "One",
+      "In progress",
+      "Completed unrated",
+      "Planned",
+    ]);
+    expect(res.body).toMatchObject({ totalItems: 7, totalPages: 1 });
+  });
+
+  it("orders items with the same rating and creation time by id, highest first", async () => {
+    await addItems([
+      { title: "Lower id", status: "completed", rating: 4 },
+      { title: "Higher id", status: "completed", rating: 4 },
+    ]);
+    await prisma.mediaItem.updateMany({
+      data: { createdAt: new Date("2026-01-01T00:00:00Z") },
+    });
+
+    const res = await agent.get("/media?sort=rating");
+
+    expect(titles(res)).toEqual(["Higher id", "Lower id"]);
+  });
+
+  it("gives the default order for sort=createdAt", async () => {
+    await addItems([
+      { title: "First", status: "completed", rating: 5 },
+      { title: "Second" },
+      { title: "Third", status: "completed", rating: 1 },
+    ]);
+
+    const byDefault = await agent.get("/media");
+    const byCreatedAt = await agent.get("/media?sort=createdAt");
+
+    expect(titles(byCreatedAt)).toEqual(["Third", "Second", "First"]);
+    expect(byCreatedAt.body).toEqual(byDefault.body);
+  });
+
+  it("combines sort=rating with the status filter and pagination", async () => {
+    await addItems([
+      { title: "Two", status: "completed", rating: 2 },
+      { title: "Planned" },
+      { title: "Unrated", status: "completed" },
+      { title: "Four", status: "completed", rating: 4 },
+    ]);
+
+    const res = await agent.get(
+      "/media?status=completed&sort=rating&page=2&perPage=2",
+    );
+    const byCreatedAt = await agent.get(
+      "/media?status=completed&page=2&perPage=2",
+    );
+
+    expect(titles(res)).toEqual(["Unrated"]);
+    expect(res.body).toMatchObject({
+      page: 2,
+      perPage: 2,
+      totalItems: 3,
+      totalPages: 2,
+    });
+    expect(byCreatedAt.body).toMatchObject({ totalItems: 3, totalPages: 2 });
+  });
+
+  it.each(["title", "Rating", ""])("rejects sort=%s", async (value) => {
+    const res = await agent.get(`/media?sort=${value}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("errors.sort");
+  });
+});
+
 describe("another user's items", () => {
   beforeEach(async () => {
     const otherAgent = request.agent(app);

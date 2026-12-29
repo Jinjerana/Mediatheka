@@ -178,7 +178,12 @@ paths:
       tags: [media]
       summary: List media items
       description: |
-        Sorted by creation time, newest first (ties by id, highest first).
+        The `sort` parameter picks the order. Both orders are descending.
+        - `createdAt` (default): by creation time, newest first (ties by id, highest first).
+        - `rating`: rated items first, from 5 down to 1, then items without a rating.
+          Items with the same rating, and the items without a rating, are newest first (ties by id, highest first).
+          Items without a rating stay in the list, so the totals are the same as for `createdAt`.
+
         The only filter is `status`. Unknown query parameters are ignored.
       security:
         - cookieAuth: []
@@ -188,6 +193,14 @@ paths:
           required: false
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          required: false
+          description: Sort order. Case-sensitive.
+          schema:
+            type: string
+            enum: [createdAt, rating]
+            default: createdAt
         - name: page
           in: query
           required: false
@@ -212,7 +225,7 @@ paths:
                 $ref: "#/components/schemas/MediaPage"
         "400":
           description: |
-            Invalid query: unknown `status`, `page` below 1, or `perPage` outside 1 to 100.
+            Invalid query: unknown `status` or `sort`, `page` below 1, or `perPage` outside 1 to 100.
             Also malformed JSON (see the shared responses).
           content:
             application/json:
