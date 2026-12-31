@@ -184,7 +184,8 @@ paths:
           Items with the same rating, and the items without a rating, are newest first (ties by id, highest first).
           Items without a rating stay in the list, so the totals are the same as for `createdAt`.
 
-        The only filter is `status`. Unknown query parameters are ignored.
+        The filters are `status` and `type`. Each takes one value. Together, an item must match both.
+        Unknown query parameters are ignored.
       security:
         - cookieAuth: []
       parameters:
@@ -193,6 +194,14 @@ paths:
           required: false
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          required: false
+          description: |
+            Only items of this type. One type per request; a repeated `type` gives 400.
+            Case-sensitive. Combines with `status`, `sort`, `page` and `perPage`.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: sort
           in: query
           required: false
@@ -225,7 +234,7 @@ paths:
                 $ref: "#/components/schemas/MediaPage"
         "400":
           description: |
-            Invalid query: unknown `status` or `sort`, `page` below 1, or `perPage` outside 1 to 100.
+            Invalid query: unknown `status`, `type` or `sort`, a repeated `type`, `page` below 1, or `perPage` outside 1 to 100.
             Also malformed JSON (see the shared responses).
           content:
             application/json:

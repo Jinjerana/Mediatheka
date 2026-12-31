@@ -11,7 +11,7 @@ Audience: individuals who track their own media. This is a learning project, and
 - Accounts: register with email and password, log in, log out, get the current user.
 - Sessions: an httpOnly cookie `session` that lasts 7 days.
 - Media items: create, read one, update, delete.
-- Media list: newest first or by rating, filter by status, paginated.
+- Media list: newest first or by rating, filter by status and type, paginated.
 - API documentation at `/docs`.
 
 ## Business rules
@@ -48,7 +48,7 @@ Media list:
 - Sort: the `sort` parameter, `createdAt` (default) or `rating`. Both orders are descending; the client cannot choose a direction. An unknown value gives 400.
 - `createdAt`: by creation time, newest first (ties by id, highest first).
 - `rating`: rated items from 5 down to 1, then items without a rating. Inside one rating, and among items without a rating, newest first (ties by id, highest first). Items without a rating stay in the list and in the totals.
-- Filter: status only. Unknown query parameters are ignored.
+- Filter: `status` and `type`, one value each, optional. Together, an item must match both. A repeated parameter or an unknown value gives 400; values are case-sensitive. Unknown query parameters are ignored.
 - Pagination: `page` from 1 (default 1), `perPage` from 1 to 100 (default 20). The response has `items`, `page`, `perPage`, `totalItems`, `totalPages`.
 
 Errors:
@@ -59,4 +59,4 @@ Errors:
 ## Open questions
 
 - What are the next priorities for the product?
-- Not discussed yet, and not built today: rate limiting on login and register, password change, account deletion, "log out everywhere", cleanup of expired sessions, filter by type, search by title.
+- Not discussed yet, and not built today: rate limiting on login and register, password change, account deletion, "log out everywhere", cleanup of expired sessions, search by title.
